@@ -3,13 +3,22 @@ package org.example.helpers;
 import org.example.models.Point;
 
 public class Calculator {
-
+    static long runTime;
     public static Boolean calculate(Point point) {
+        long startTime = System.nanoTime(); // старт таймера
+        boolean res = false;
         // определение координатной четверти
-        if(point.x >= 0 && point.y >= 0) return isInRectangle(point);
-        if(point.x <= 0 && point.y <= 0) return isInCircle(point);
-        if(point.x >= 0 && point.y <= 0) return isInTriangle(point);
-        return false;
+        if(point.x >= 0 && point.y >= 0) res = isInRectangle(point);
+        if(point.x <= 0 && point.y <= 0) res = isInCircle(point);
+        if(point.x >= 0 && point.y <= 0) res = isInTriangle(point);
+
+        long endTime = System.nanoTime(); // конец таймера
+        runTime = endTime - startTime;
+        return res;
+    }
+
+    public static String getRunTime() {
+        return Long.toString(runTime);
     }
 
     private static Boolean isInTriangle(Point point) {

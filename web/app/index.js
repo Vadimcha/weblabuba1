@@ -131,6 +131,7 @@ const renderTable = (history) => {
     const tr = document.createElement('tr');
     tr.innerHTML = `
         <td data-label="Запрос №">${history.length - index}</td>
+        <td data-label="RunTime (нано сек)">${row.run_time}</td>
         <td data-label="Координата X">${row.x}</td>
         <td data-label="Координата Y">${row.y}</td>
         <td data-label="Значение R">${row.r}</td>

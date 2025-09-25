@@ -10,7 +10,6 @@ import org.example.models.RequestData;
 import org.example.models.Result;
 
 import java.io.*;
-import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
 public class ApiServer {
@@ -34,10 +33,11 @@ public class ApiServer {
                 Validator.validate(data);
 
                 boolean hit = Calculator.calculate(data.toPoint());
+                String runTime = Calculator.getRunTime();
                 String message = hit ? "Вы попали" : "Вы не попали";
                 String status = "ok";
 
-                history.add(new Result(hit, data.x(), data.y(), data.r(), message, status, ""));
+                history.add(new Result(runTime, hit, data.x(), data.y(), data.r(), message, status, ""));
 
                 String okResponse = ResponseBuilder.toJson("ok", "", history.getAll());
                 sendResponse(okResponse);

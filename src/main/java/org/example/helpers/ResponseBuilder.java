@@ -2,6 +2,9 @@ package org.example.helpers;
 
 import org.example.models.Result;
 
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class ResponseBuilder {
@@ -12,12 +15,18 @@ public class ResponseBuilder {
 
         sb.append("\"status\":\"").append(status).append("\",");
 
+        sb.append("\"curTime\":\"")
+                .append(ZonedDateTime.now(ZoneId.of("Europe/Moscow"))
+                        .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME))
+                .append("\",");
+
         sb.append("\"error\":\"").append(error).append("\",");
 
         sb.append("\"history\":[");
         for (int i = 0; i < results.size(); ++i) {
             Result r = results.get(i);
             sb.append("{")
+                    .append("\"run_time\":\"").append(escape(r.run_time)).append("\",")
                     .append("\"hit_status\":").append(r.hit_status).append(",")
                     .append("\"x\":").append(r.x).append(",")
                     .append("\"y\":").append(r.y).append(",")
