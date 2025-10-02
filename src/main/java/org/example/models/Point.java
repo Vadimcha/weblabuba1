@@ -1,17 +1,13 @@
 package org.example.models;
 
+import java.math.BigDecimal;
+
 public class Point {
-    public final double x;
-    public final double y;
-    public final double r;
+    public final BigDecimal x;
+    public final BigDecimal y;
+    public final BigDecimal r;
 
-    public Point() {
-        this.x = 0f;
-        this.y = 0f;
-        this.r = 0f;
-    };
-
-    public Point(double x, double y, double r) {
+    public Point(BigDecimal x, BigDecimal y, BigDecimal r) {
         this.x = x;
         this.y = y;
         this.r = r;

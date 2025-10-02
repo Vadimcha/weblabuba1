@@ -6,7 +6,6 @@ const errorEls = document.getElementsByClassName('error');
 const inputEls = document.getElementsByClassName('field');
 const tableEl = document.getElementById('table');
 
-
 const ranges = [[-5, 5], [-5, 5], [1, 4]]
 
 
@@ -17,7 +16,8 @@ const handleSubmit = (e) => {
 
   const rowValues = getData();
   if(!isDataValid(rowValues)) return;
-  const values = rowValues.map(value => Number(value));
+  const values = rowValues.map(value => String(value));
+  console.log(values)
   requestCalculations(values);
 }
 document.getElementById('form').addEventListener('submit', handleSubmit);
@@ -86,12 +86,13 @@ const processResponse = (res) => {
   else {
     resEl.setAttribute('data-status', res.history[0].hit_status ? "ok" : "error");
     resEl.innerText = res.history[0].res;
-    placeDot([res.history[0].x, res.history[0].y, res.history[0].r]);
+    placeDot([parseFloat(res.history[0].x), parseFloat(res.history[0].y), parseFloat(res.history[0].r)]);
     renderTable(res.history);
   }
 }
 
 const placeDot = (values) => {
+  console.log(values);
   const size = 300;   // размер картинки
   const center = size / 2;
   const rpx = (size - 85) / 2;  // R в пикселях
@@ -153,3 +154,21 @@ const tableRequests = (type) => {
   request(req);
 }
 window.addEventListener("load", () => tableRequests("get_table"));
+
+const generateDot = () => {
+  setInterval(() => {
+    const x_btn = Math.random() * window.innerHeight;
+    const y_btn = Math.random() * window.innerHeight;
+    document.getElementById('generate_btn').style.top = x_btn;
+    document.getElementById('generate_btn').style.left = y_btn;
+
+    const x = (Math.random() * 10 - 5) % 5;
+    const y = (Math.random() * 10 - 5) % 5;
+    const r = (Math.random() * 8 - 4) % 5;
+    inputEls[0].value = x;
+    inputEls[1].value = y;
+    inputEls[2].value = r;
+    placeDot([x, y, r]);
+  }, 2000)
+}
+document.getElementById('generate_btn').addEventListener('click', generateDot);

@@ -1,6 +1,8 @@
 package org.example.models;
 
-public record RequestData(double x, double y, double r) {
+import java.math.BigDecimal;
+
+public record RequestData(BigDecimal x, BigDecimal y, BigDecimal r) {
     public Point toPoint() {
         return new Point(x, y, r);
     }

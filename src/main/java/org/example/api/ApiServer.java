@@ -15,7 +15,7 @@ import java.util.Objects;
 public class ApiServer {
     static History history = new History();
     public static void main(String[] args) {
-        System.out.println("Hello Server v1.0.0");
+        System.out.println("Hello Server v1.2.0");
         FCGIInterface fcgi = new FCGIInterface();
 
         while (fcgi.FCGIaccept() >= 0) {
