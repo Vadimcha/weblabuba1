@@ -20,9 +20,7 @@ public class ResponseBuilder {
                         .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME))
                 .append("\",");
 
-        sb.append("\"error\":\"").append(error)
-                .append(results.get(0).x.toPlainString())
-                .append(results.get(0).y.toPlainString()).append("\",");
+        sb.append("\"error\":\"").append(escape(error)).append("\",");
 
         sb.append("\"history\":[");
         for (int i = 0; i < results.size(); ++i) {

@@ -15,14 +15,14 @@ import java.util.Objects;
 public class ApiServer {
     static History history = new History();
     public static void main(String[] args) {
-        System.out.println("Hello Server v1.2.0");
         FCGIInterface fcgi = new FCGIInterface();
 
         while (fcgi.FCGIaccept() >= 0) {
             try {
                 String body = readBody();
-                String requestType = RequestParser.parseType(body);
 
+                String requestType = RequestParser.parseType(body);
+//
                 if(!requestType.equals("calculate")) {
                     tableRequestHandler(requestType);
                     continue;
@@ -73,4 +73,5 @@ public class ApiServer {
             sendResponse(res);
         }
     }
-}
+};
+

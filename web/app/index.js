@@ -5,8 +5,12 @@ const resEl = document.getElementById('res');
 const errorEls = document.getElementsByClassName('error');
 const inputEls = document.getElementsByClassName('field');
 const tableEl = document.getElementById('table');
+const submitBtn = document.getElementById('submit_btn');
+const plot = document.querySelector('.plot');
+const plot_size = 300;   // размер картинки
 
-const ranges = [[-5, 5], [-5, 5], [1, 4]]
+const ranges = [[-5, 3], [-3, 5], [1, 5]]
+const errorText = "Число должно быть от MIN до MAX";
 
 
 const handleSubmit = (e) => {
@@ -17,7 +21,6 @@ const handleSubmit = (e) => {
   const rowValues = getData();
   if(!isDataValid(rowValues)) return;
   const values = rowValues.map(value => String(value));
-  console.log(values)
   requestCalculations(values);
 }
 document.getElementById('form').addEventListener('submit', handleSubmit);
@@ -28,7 +31,6 @@ const getData = () => {
 
 const isDataValid = (values) => {
   const errors = [];
-  const errorText = "Число должно быть от MIN до MAX";
   values.map((value, i) => {
     if(!isValueValid(value, ranges[i][0], ranges[i][1])) {
       errors.push(
@@ -73,6 +75,7 @@ const request = (req) => {
 }
 
 const processResponse = (res) => {
+  toggleLoading();
   resetStyles();
 
   if(res.status === "get_table" || res.status === "reset_table") {
@@ -92,10 +95,8 @@ const processResponse = (res) => {
 }
 
 const placeDot = (values) => {
-  console.log(values);
-  const size = 300;   // размер картинки
-  const center = size / 2;
-  const rpx = (size - 85) / 2;  // R в пикселях
+  const center = plot_size / 2;
+  const rpx = (plot_size - 85) / 2;  // R в пикселях
   const scale = rpx / values[2];    // пикселей на 1 единицу по оси R
 
   const px = center + values[0] * scale;
@@ -120,7 +121,9 @@ const setErrors = (errors) => {
 }
 
 const toggleLoading = () => {
-  resEl.setAttribute('data-status', 'loading');
+  if (resEl.getAttribute('data-status') === 'loading')
+    resEl.setAttribute('data-status', 'loading');
+  else resEl.removeAttribute('data-status');
 }
 
 const renderTable = (history) => {
@@ -155,16 +158,33 @@ const tableRequests = (type) => {
 }
 window.addEventListener("load", () => tableRequests("get_table"));
 
+let intervalId = null;
 const generateDot = () => {
-  setInterval(() => {
-    const x_btn = Math.random() * window.innerHeight;
-    const y_btn = Math.random() * window.innerHeight;
-    document.getElementById('generate_btn').style.top = x_btn;
-    document.getElementById('generate_btn').style.left = y_btn;
+  const btn = document.getElementById('generate_btn');
 
-    const x = (Math.random() * 10 - 5) % 5;
-    const y = (Math.random() * 10 - 5) % 5;
-    const r = (Math.random() * 8 - 4) % 5;
+  if (intervalId !== null) {
+    submitBtn.disabled = false;
+    clearInterval(intervalId);
+    intervalId = null;
+    btn.innerText = 'Запустить генерацию';
+    btn.style.backgroundColor = 'var(--color-inteface)';
+    return;
+  }
+
+  intervalId = setInterval(() => {
+    btn.innerText = 'Сгенерировать';
+    submitBtn.disabled = true;
+    btn.style.backgroundColor = 'var(--color-error)';
+    const x_btn = Math.random() * (window.innerHeight - btn.offsetHeight);
+    const y_btn = Math.random() * (window.innerWidth - btn.offsetWidth);
+    btn.style.bottom = 'unset';
+    btn.style.right = 'unset';
+    btn.style.top = x_btn + 'px';
+    btn.style.left = y_btn + 'px';
+
+    const x = Math.random() * (ranges[0][1] - ranges[0][0]) + ranges[0][0];
+    const y = Math.random() * (ranges[1][1] - ranges[1][0]) + ranges[1][0];
+    const r = Math.random() * (ranges[2][1] - ranges[2][0]) + ranges[2][0];
     inputEls[0].value = x;
     inputEls[1].value = y;
     inputEls[2].value = r;
@@ -172,3 +192,93 @@ const generateDot = () => {
   }, 2000)
 }
 document.getElementById('generate_btn').addEventListener('click', generateDot);
+
+// Инициализация кнопок for X
+document.addEventListener("DOMContentLoaded", () => {
+  const inputContainer = document.querySelector(".input");
+  const inputField = inputContainer.querySelector("input");
+
+  const buttonContainer = document.createElement("div");
+  buttonContainer.classList.add("x_buttons");
+
+  console.log(buttonContainer, inputField)
+  inputContainer.insertBefore(buttonContainer, inputField);
+
+  for (let i = ranges[0][0]; i <= ranges[0][1]; i++) {
+    const btn = document.createElement("button");
+    btn.textContent = i;
+    btn.type = "button";
+
+    btn.addEventListener("click", () => {
+      buttonContainer.querySelectorAll("button").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      inputField.value = i;
+    });
+
+    buttonContainer.appendChild(btn);
+  }
+});
+// radio for Y
+document.addEventListener("DOMContentLoaded", () => {
+  const inputContainer = document.getElementsByClassName("input")[2];
+  const inputField = inputContainer.querySelector("input");
+
+  const buttonContainer = document.createElement("div");
+  buttonContainer.classList.add("r_buttons");
+
+  inputContainer.insertBefore(buttonContainer, inputField);
+
+  for (let i = ranges[2][0]; i <= ranges[2][1]; i++) {
+    const radioWrapper = document.createElement("label");
+    radioWrapper.classList.add("r_radio");
+
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "r_choice";
+    radio.value = i;
+
+    const fakeCircle = document.createElement("span");
+    fakeCircle.classList.add("custom_radio");
+    fakeCircle.textContent = i;
+
+    radio.addEventListener("change", () => {
+      if (radio.checked) {
+        inputField.value = i;
+      }
+    });
+
+    radioWrapper.append(radio, fakeCircle);
+    buttonContainer.appendChild(radioWrapper);
+  }
+});
+
+const handlePlotClick = (event) => {
+  resetStyles();
+  const R = getData()[2];
+  if(!isValueValid(R, ranges[2][0], ranges[2][1])) {
+    setErrors([
+      '',
+      '',
+      errorText
+        .replace('MIN', ranges[2][0])
+        .replace('MAX', ranges[2][1])
+    ])
+    return;
+  }
+
+
+  const rect = plot.getBoundingClientRect();
+  const center = plot_size / 2;
+  const rpx = (plot_size - 85) / 2;
+  const scale = rpx / R;
+
+  const x_click = event.clientX - rect.left;
+  const y_click = event.clientY - rect.top;
+
+  const x_val = (x_click - center) / scale;
+  const y_val = (center - y_click) / scale;
+
+  const values = [x_val, y_val, R].map(value => String(value));
+  requestCalculations(values);
+}
+plot.addEventListener('click', handlePlotClick);

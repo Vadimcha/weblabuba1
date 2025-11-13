@@ -30,7 +30,7 @@
                     <input
                         id="x_input"
                         class="field"
-                        value="0.00000000000001"
+                        value="99999999999"
                         type="text"
                         placeholder="Введите число [-5; 5]"
                     >
@@ -52,13 +52,13 @@
                     <input
                         id="r_input"
                         class="field"
-                        value="1"
+                        value="9999999999"
                         type="text"
                         placeholder="Введите число [1; 4]"
                     >
                     <span class="error"></span>
                 </div>
-                <button class="btn" type="submit">Отправить запрос</button>
+                <button class="btn" id="submit_btn" type="submit">Отправить запрос</button>
                 <div id="res"></div>
             </form>
             <div class="plot_block">
@@ -67,8 +67,7 @@
             </div>
         </div>
         <div id="table" data-visible="true">
-            <button class="btn" id="clear">Очистить</button>
-            <button id="generate_btn" class="btn" style="position: absolute">Сгенерить</button>
+            <button class="btn small_btn" id="clear">Очистить</button>
             <div class="scrollable_container">
                 <table>
                     <thead style="margin-bottom: 5px;">
@@ -86,6 +85,8 @@
                 </table>
             </div>
         </div>
+
+        <button id="generate_btn" class="btn small_btn">Запустить генерацию</button>
     </div>
 </body>
 <script src="app/index.js"></script>
